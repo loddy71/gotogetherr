@@ -34,7 +34,8 @@ import {
 import { useEntrance } from '@/hooks/use-entrance';
 import { useTheme } from '@/hooks/use-theme';
 import { getCity, hotelSeasonFactor, seasonOf, weatherFor } from '@/lib/data/cities';
-import { money, monthName } from '@/lib/format';
+import { monthName } from '@/lib/format';
+import { useMoney } from '@/lib/money';
 import { type CostGrid, priceGrid, pricingKey } from '@/lib/scoring';
 import { toggleVeto, vetoedBy } from '@/lib/filters';
 import { haptic } from '@/lib/haptics';
@@ -44,6 +45,7 @@ const percent = (n: number) => `${Math.round(n)}%`;
 
 export default function DestinationScreen() {
   const theme = useTheme();
+  const { money } = useMoney();
   const insets = useSafeAreaInsets();
   const enter = useEntrance();
   const { id, city: cityCode } = useLocalSearchParams<{ id: string; city: string }>();

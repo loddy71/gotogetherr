@@ -20,7 +20,8 @@ import { Motion, OnPassInk, PassInk, Radius, Spacing, travelerColor } from '@/co
 import { useTheme } from '@/hooks/use-theme';
 import { formatDateRange, suggestedDates } from '@/lib/booking';
 import { getCity } from '@/lib/data/cities';
-import { money } from '@/lib/format';
+import { currencyForCountry, formatMoney } from '@/lib/currency';
+import { useMoney } from '@/lib/money';
 import { flightHours } from '@/lib/pricing/mock-provider';
 import type { Traveler, TravelerCost } from '@/lib/types';
 
@@ -52,8 +53,15 @@ export function BoardingPass({
   onToggle: () => void;
 }) {
   const theme = useTheme();
+  const { money, code } = useMoney();
   const livery = travelerColor(index);
   const origin = getCity(traveler.originCode);
+  // What the stub says in the traveler's own money, when it isn't the viewer's.
+  const homeCurrency = currencyForCountry(origin.country);
+  const homeTotal =
+    homeCurrency && homeCurrency.code !== code
+      ? { text: formatMoney(cost.total, homeCurrency.code), name: homeCurrency.name }
+      : null;
   const destination = getCity(destinationCode);
   const dates = formatDateRange(suggestedDates(month, nights));
   // Wide passes tear off sideways: stub on the right behind a vertical perforation.
@@ -136,6 +144,15 @@ export function BoardingPass({
               ) : (
                 <ThemedText type="caption" themeColor="textSecondary">
                   Flight, room share, food
+                </ThemedText>
+              )}
+              {homeTotal && (
+                <ThemedText
+                  type="caption"
+                  themeColor="textSecondary"
+                  accessibilityLabel={`About ${homeTotal.text} in ${homeTotal.name}`}
+                  style={{ fontVariant: ['tabular-nums'] }}>
+                  ≈ {homeTotal.text} in {homeTotal.name}
                 </ThemedText>
               )}
             </View>
@@ -224,6 +241,7 @@ function Perforation({ vertical = false, edgeNotch = true }: { vertical?: boolea
 }
 
 function LineItem({ label, value, color }: { label: string; value: number; color: string }) {
+  const { money } = useMoney();
   return (
     <View style={styles.lineItem}>
       <View style={[styles.tick, { backgroundColor: color }]} />

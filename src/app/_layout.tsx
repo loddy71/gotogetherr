@@ -11,6 +11,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { Colors } from '@/constants/theme';
+import { CurrencyProvider } from '@/lib/money';
 import { TripsProvider } from '@/lib/store';
 
 SplashScreen.preventAutoHideAsync();
@@ -45,6 +46,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <ThemeProvider value={navTheme}>
+          <CurrencyProvider>
           <TripsProvider>
             <StatusBar style={dark ? 'light' : 'dark'} />
             {/* Every screen draws its own header so large titles can collapse smoothly. */}
@@ -61,6 +63,7 @@ export default function RootLayout() {
               <Stack.Screen name="trip/[id]/[city]" />
             </Stack>
           </TripsProvider>
+          </CurrencyProvider>
         </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

@@ -9,7 +9,7 @@ import { ThemedText } from '@/components/themed-text';
 import { OnPassInk, PassInk, Radius, Spacing, travelerColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { getCity } from '@/lib/data/cities';
-import { money } from '@/lib/format';
+import { useMoney } from '@/lib/money';
 import { rankDestinations } from '@/lib/scoring';
 import type { DestinationResult, Trip } from '@/lib/types';
 
@@ -20,6 +20,7 @@ import type { DestinationResult, Trip } from '@/lib/types';
  */
 export function SpecimenPasses({ trip }: { trip: Trip }) {
   const theme = useTheme();
+  const { money } = useMoney();
   const [best, setBest] = useState<DestinationResult | null>(null);
 
   useEffect(() => {

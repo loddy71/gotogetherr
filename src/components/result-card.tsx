@@ -10,7 +10,7 @@ import { Flag } from '@/components/flag';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { getCity, weatherFor } from '@/lib/data/cities';
-import { money } from '@/lib/format';
+import { useMoney } from '@/lib/money';
 import type { DestinationResult } from '@/lib/types';
 
 type ResultCardProps = {
@@ -24,6 +24,7 @@ type ResultCardProps = {
 
 export function ResultCard({ rank, result, month, onPress, revealDelay = 0 }: ResultCardProps) {
   const theme = useTheme();
+  const { money } = useMoney();
   const city = getCity(result.cityCode);
   const weather = weatherFor(city, month);
   const isTop = rank === 1;

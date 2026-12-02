@@ -7,7 +7,8 @@ import { ThemedText } from '@/components/themed-text';
 import { Motion, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { getCity } from '@/lib/data/cities';
-import { money, moneyCompact, MONTHS, monthName } from '@/lib/format';
+import { MONTHS, monthName } from '@/lib/format';
+import { useMoney } from '@/lib/money';
 import { cheapestMonth, type MonthOption } from '@/lib/months';
 
 const PLOT_HEIGHT = 92;
@@ -29,6 +30,7 @@ type MonthChartProps = {
  */
 export function MonthChart({ options, month, stale, onPlan }: MonthChartProps) {
   const theme = useTheme();
+  const { money, moneyCompact } = useMoney();
   const [preview, setPreview] = useState(month);
   const [shownFor, setShownFor] = useState(month);
   // When the trip's month changes (e.g. after planning), preview follows it.
