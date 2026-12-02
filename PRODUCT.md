@@ -54,7 +54,9 @@ the whole trip travels in the share link.
   pricing proxy is optional. Figures must always read as estimates.
 - One Expo codebase: static web export on GitHub Pages (primary today), plus
   iOS and Android builds. Trips are stored on the device; works offline.
-- Undecided: accounts and synced trips; currencies other than USD.
+- Prices are computed in USD and shown in the viewer's currency (28 on
+  offer, defaulted from the device region, ECB rates refreshed by script).
+- Undecided: accounts and synced trips.
 
 ## Brand Commitments
 
