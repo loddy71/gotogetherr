@@ -235,6 +235,38 @@ try {
   await fresh.close();
   console.log('bad invite OK');
 
+  // Currencies: a UK phone shows pounds by default; picking yen sticks, and
+  // each pass also prints its total in the traveler's own money.
+  const uk = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'en-GB' });
+  const ukPage = await uk.newPage();
+  await ukPage.goto(`http://localhost:${PORT}${joinUrl.pathname}${joinUrl.search}`, { waitUntil: 'networkidle' });
+  await ukPage.waitForSelector('text=invited', { timeout: 15000 });
+  await ukPage.click('text=Add to my trips');
+  await ukPage.waitForSelector('text=Best match', { timeout: 20000 });
+  const ukTop = await ukPage.getByRole('button', { name: /^1 / }).innerText();
+  if (!/£\d/.test(ukTop)) throw new Error(`expected pounds on an en-GB device: ${ukTop}`);
+  await ukPage.getByTestId('currency-button').first().click();
+  await ukPage.getByText('Show prices in').waitFor({ timeout: 5000 });
+  await settle(ukPage);
+  await ukPage.screenshot({ path: shot('13-currency-sheet') });
+  await ukPage.getByTestId('currency-option-JPY').click();
+  await ukPage.getByText('Show prices in').waitFor({ state: 'hidden' });
+  const yenTop = await ukPage.getByRole('button', { name: /^1 / }).innerText();
+  if (!/¥[\d,]+00\n/.test(yenTop)) throw new Error(`expected yen rounded to ¥100: ${yenTop}`);
+  await settle(ukPage);
+  await ukPage.screenshot({ path: shot('14-results-yen') });
+  await ukPage.getByRole('button', { name: /^1 / }).click();
+  await ukPage.waitForSelector('text=Who pays what', { timeout: 15000 });
+  await ukPage.getByText(/^≈ £[\d,]+ in pounds$/).first().waitFor({ timeout: 5000 });
+  await ukPage.getByText(/^≈ \$[\d,]+ in US dollars$/).first().waitFor({ timeout: 5000 });
+  await settle(ukPage);
+  await ukPage.screenshot({ path: shot('15-passes-yen'), fullPage: true });
+  await ukPage.reload({ waitUntil: 'networkidle' });
+  await ukPage.waitForSelector('text=Who pays what', { timeout: 15000 });
+  await ukPage.getByText(/^≈ £[\d,]+ in pounds$/).first().waitFor({ timeout: 5000 });
+  await uk.close();
+  console.log(`currency OK: ${yenTop.split('\n')[4]} each`);
+
   console.log('SMOKE PASS');
 } finally {
   await browser?.close();

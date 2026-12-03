@@ -346,6 +346,9 @@ A card led by rank (numeral, secondary ink), then the IATA code, then city name 
 ### Boarding Pass (signature)
 One pass per friend, stacked. An ink carrier strip ("GoTogether · Boarding pass", n of m) with the mark in white, then a 4 px livery band. The body holds the traveler's avatar and name; a From / To route with IATA codes either side of a livery track and plane glyph; hairline-ruled field cells for Flight, Nights and Dates. Below the perforation, the stub holds "Pays · estimate", a budget line in success or danger, and the total in Price Large, counting up from zero. Tapping unfolds a breakdown: a neutral stacked bar and dot-leader line items for flight, room share and food. The home screen shows a compact, fanned version (each pass offset 16 px right and overlapping 8 px) as a live specimen.
 
+### Currency
+Prices are computed in USD and printed in the viewer's currency. A small secondary button next to Refine shows the code ("EUR") and opens a sheet listing currencies code-first, like the departure board, with the viewer's and the group's own currencies on top. Amounts round to the largest power of ten worth about a dollar (¥100, ₩1,000), so a conversion never adds precision the estimate doesn't have. A pass whose traveler lives in another currency adds one caption under its stub label: "≈ £478 in pounds".
+
 ### Route Map
 Dotted-land world map in a card. Each traveler's arc draws in their livery from an origin dot ringed in stock to the orange destination point with a soft orange halo, labelled with an ink tag reading the code and city.
 

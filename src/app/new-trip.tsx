@@ -27,8 +27,10 @@ import { ThemedView } from '@/components/themed-view';
 import { DisplayFont, MaxContentWidth, Motion, Radius, Spacing, TouchTarget } from '@/constants/theme';
 import { useEntrance } from '@/hooks/use-entrance';
 import { useTheme } from '@/hooks/use-theme';
-import { haptic } from '@/lib/haptics';
+import { roundingStep } from '@/lib/currency';
 import { MONTHS, newId } from '@/lib/format';
+import { haptic } from '@/lib/haptics';
+import { useMoney } from '@/lib/money';
 import { useTrip, useTrips } from '@/lib/store';
 import type { Traveler, Trip } from '@/lib/types';
 
@@ -50,6 +52,16 @@ function TripForm({ id }: { id?: string }) {
   const enter = useEntrance();
   const existing = useTrip(id);
   const { saveTrip, deleteTrip } = useTrips();
+  const { code: currencyCode, currency, fromUsd, toUsd } = useMoney();
+  // Budgets are stored in USD but typed in the viewer's currency. Keep what
+  // was typed verbatim so a round trip through USD never rewrites the field.
+  const [typedBudget, setTypedBudget] = useState<Record<string, string>>({});
+  const budgetText = (t: Traveler) => {
+    if (typedBudget[t.id] !== undefined) return typedBudget[t.id];
+    if (!t.budget) return '';
+    const step = roundingStep(currencyCode);
+    return String(Math.round(fromUsd(t.budget) / step) * step);
+  };
 
   const [name, setName] = useState(existing?.name ?? '');
   const [month, setMonth] = useState(existing?.month ?? nextMonth());
@@ -182,15 +194,18 @@ function TripForm({ id }: { id?: string }) {
                     />
                     <View style={[styles.budgetRow, { backgroundColor: theme.backgroundSelected }]}>
                       <ThemedText type="default" themeColor="textSecondary">
-                        $
+                        {currency.symbol}
                       </ThemedText>
                       <TextInput
-                        value={traveler.budget ? String(traveler.budget) : ''}
+                        value={budgetText(traveler)}
                         onChangeText={(v) => {
-                          const n = parseInt(v.replace(/[^0-9]/g, ''), 10);
-                          updateTraveler(traveler.id, { budget: Number.isFinite(n) ? n : undefined });
+                          const digits = v.replace(/[^0-9]/g, '');
+                          const n = parseInt(digits, 10);
+                          setTypedBudget((prev) => ({ ...prev, [traveler.id]: digits }));
+                          updateTraveler(traveler.id, { budget: n > 0 ? toUsd(n) : undefined });
                         }}
                         keyboardType="number-pad"
+                        accessibilityLabel={`Budget for the whole trip, in ${currency.name}`}
                         placeholder="Budget for the whole trip (optional)"
                         placeholderTextColor={theme.textSecondary}
                         style={[styles.budgetInput, { color: theme.text }]}

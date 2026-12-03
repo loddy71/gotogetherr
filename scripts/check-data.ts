@@ -14,6 +14,18 @@
 import { averageHighC, CITIES, getCity, hotelSeasonFactor, weatherFor } from '@/lib/data/cities';
 import { hasVibe, passesFilters, restoreCity, sanitizeFilters, toggleVeto, vetoedCities } from '@/lib/filters';
 import { flightLinks, hotelLink, isoDate, suggestedDates } from '@/lib/booking';
+import {
+  CURRENCIES,
+  currencyForCountry,
+  currencyForLocale,
+  formatMoney,
+  formatMoneyCompact,
+  fromUsd,
+  isCurrencyCode,
+  rateFor,
+  toUsd,
+} from '@/lib/currency';
+import { FX } from '@/lib/data/fx';
 import { MockPriceProvider } from '@/lib/pricing/mock-provider';
 import { priceGrid, rankDestinations } from '@/lib/scoring';
 import { decodeTrip, encodeTrip } from '@/lib/share-codec';
@@ -145,6 +157,38 @@ check(
   JSON.stringify(clean) === JSON.stringify({ vibes: ['beach'], maxFlightHours: null, avoidBadWeather: true }),
   `sanitizeFilters drops unknown values (got ${JSON.stringify(clean)})`,
 );
+
+// ── 6. Display currencies ────────────────────────────────────────────────
+for (const c of CURRENCIES) {
+  check(isCurrencyCode(c.code), `fx: ${c.code} has no rate in src/lib/data/fx.ts`);
+}
+check(rateFor('USD') === 1, 'fx: rates are per US dollar');
+// Sanity bands: a typo or a feed change shows up as a wild rate.
+const FX_BANDS: Record<string, [number, number]> = { EUR: [0.7, 1.2], GBP: [0.6, 1], JPY: [100, 220], AED: [3.67, 3.68], HKD: [7.75, 7.85] };
+for (const [code, [lo, hi]] of Object.entries(FX_BANDS)) {
+  check(rateFor(code) >= lo && rateFor(code) <= hi, `fx: ${code} rate ${rateFor(code)} outside ${lo}–${hi}`);
+}
+const fxAge = (Date.now() - Date.parse(FX.asOf)) / 86_400_000;
+if (fxAge > 120) console.warn(`Exchange rates are ${Math.round(fxAge)} days old: run npm run update:fx`);
+// Countries left out on purpose: no ECB rate, and too volatile for a snapshot.
+const NO_CURRENCY = new Set(['Argentina', 'Colombia', 'Peru', 'Morocco']);
+for (const city of CITIES) {
+  check(
+    !!currencyForCountry(city.country) || NO_CURRENCY.has(city.country),
+    `fx: no currency mapped for ${city.country} (${city.code})`,
+  );
+}
+check(formatMoney(1234.4) === '$1,234', `fx: USD format, got ${formatMoney(1234.4)}`);
+check(formatMoney(100 / rateFor('EUR'), 'EUR') === '€100', 'fx: EUR format');
+check(/^¥[\d,]*00$/.test(formatMoney(777, 'JPY')), `fx: yen rounds to ¥100, got ${formatMoney(777, 'JPY')}`);
+check(formatMoney(100 / rateFor('CHF'), 'CHF') === 'CHF\u00A0100', 'fx: letter symbols get a gap');
+check(formatMoneyCompact(1_000_000 / rateFor('KRW'), 'KRW') === '₩1M', `fx: compact won, got ${formatMoneyCompact(1_000_000 / rateFor('KRW'), 'KRW')}`);
+check(currencyForLocale('en-GB') === 'GBP' && currencyForLocale('de-AT') === 'EUR', 'fx: locale region → currency');
+check(currencyForLocale('en') === undefined && currencyForLocale('es-419') === undefined, 'fx: no region, no guess');
+// A budget typed in yen survives a share link (stored as USD to the cent).
+const yenBudget = toUsd(80_000, 'JPY');
+const sharedBudget = decodeTrip(encodeTrip({ ...trip(5, ['TYO']), travelers: [{ id: '0', name: 'K', originCode: 'TYO', budget: yenBudget }] }))?.travelers[0].budget ?? 0;
+check(Math.abs(fromUsd(sharedBudget, 'JPY') - 80_000) < 1, 'fx: a yen budget round-trips through a share link');
 
 // ── 5. Ranking cache and share-link hardening ───────────────────────────
 async function pipelineChecks() {

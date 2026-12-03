@@ -52,7 +52,8 @@ export function decodeTrip(encoded: string): Trip | null {
           id: newId(),
           name: String(tr.name || `Friend ${i + 1}`).slice(0, 40),
           originCode: tr.originCode,
-          budget: tr.budget ? clampInt(tr.budget, 1, 1_000_000) : undefined,
+          // USD, kept to the cent so a budget typed in yen or rupiah survives the trip.
+          budget: tr.budget ? clampCents(tr.budget, 0.01, 1_000_000) : undefined,
           vetoes: Array.isArray(tr.vetoes)
             ? [...new Set(tr.vetoes.filter((c): c is string => typeof c === 'string' && isCityCode(c)))]
             : undefined,
@@ -62,6 +63,11 @@ export function decodeTrip(encoded: string): Trip | null {
   } catch {
     return null;
   }
+}
+
+function clampCents(n: unknown, min: number, max: number): number {
+  const v = Math.round(Number(n) * 100) / 100;
+  return Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : min;
 }
 
 function clampInt(n: unknown, min: number, max: number): number {

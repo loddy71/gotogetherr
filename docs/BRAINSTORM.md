@@ -143,7 +143,8 @@ v2's direction was a **printed travel guide**:
   the year, with tap-to-preview and one-tap re-planning
 - Date-range search down to the week ("cheapest weekend in March"), which
   needs live fares
-- Multi-currency display (quotes stay USD internally, FX at render time)
+- ✅ Multi-currency display: quotes stay USD internally, FX at render time
+  from a dated ECB snapshot; each pass also shows the traveler's own money
 
 **v2 — the moat:**
 - Accounts + synced trips (Supabase or similar)

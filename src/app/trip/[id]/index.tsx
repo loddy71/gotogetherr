@@ -16,6 +16,7 @@ import { AvatarStack } from '@/components/avatar';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Chip } from '@/components/chip';
+import { CurrencyButton } from '@/components/currency-sheet';
 import { MonthChart } from '@/components/month-chart';
 import { PageTitle } from '@/components/page-title';
 import { RefineSheet } from '@/components/refine-sheet';
@@ -282,6 +283,7 @@ export default function ResultsScreen() {
                   size="small"
                   onPress={() => setRefineOpen(true)}
                 />
+                <CurrencyButton travelers={trip.travelers} />
                 <View style={styles.filterChips}>
                   {activeFilters.map((label) => (
                     <Chip key={label} label={label} tone="accent" />

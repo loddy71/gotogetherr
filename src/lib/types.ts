@@ -1,7 +1,7 @@
 /**
  * Core domain types for GoTogether — the meet-in-the-middle trip planner.
- * All money values are USD for the MVP (see docs/BRAINSTORM.md for the
- * multi-currency plan).
+ * All money values are USD. Other currencies exist only at render time
+ * (src/lib/currency.ts, useMoney in src/lib/money.tsx).
  */
 
 export type Traveler = {
