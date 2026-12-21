@@ -233,17 +233,9 @@ function TripForm({ id }: { id?: string }) {
         </ScrollView>
       </KeyboardAvoidingView>
 
-      <BottomBar>
+      <BottomBar hint={canSave ? undefined : 'Name the trip and give at least two friends a home city'}>
         <Button title={existing ? 'Save changes' : 'Find our city'} disabled={!canSave} onPress={save} />
       </BottomBar>
-      {!canSave && (
-        <ThemedText
-          type="caption"
-          themeColor="textSecondary"
-          style={[styles.hint, { bottom: Math.max(insets.bottom, Spacing.three) + 74 }]}>
-          Name the trip and give at least two friends a home city
-        </ThemedText>
-      )}
     </ThemedView>
   );
 }
@@ -390,5 +382,4 @@ const styles = StyleSheet.create({
     borderRadius: Radius.md,
   },
   budgetInput: { flex: 1, fontSize: 15, paddingVertical: Spacing.two },
-  hint: { position: 'absolute', left: 0, right: 0, textAlign: 'center' },
 });
