@@ -31,7 +31,7 @@ export function ConfirmSheet({
       onClose={onCancel}
       heightRatio={0.5}
       header={
-        <ThemedText type="heading" numberOfLines={2}>
+        <ThemedText type="heading" numberOfLines={1}>
           {title}
         </ThemedText>
       }>
