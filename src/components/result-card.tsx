@@ -33,7 +33,7 @@ export function ResultCard({ rank, result, month, onPress, revealDelay = 0 }: Re
     <PressableScale onPress={onPress} scaleTo={0.985}>
       <Card style={[styles.card, isTop && { borderColor: theme.tint, borderWidth: 2 }]}>
         <View style={styles.head}>
-          <ThemedText type="numeral" themeColor="textSecondary" style={styles.rank}>
+          <ThemedText type="numeral" themeColor="textSecondary" numberOfLines={1} style={styles.rank}>
             {rank}
           </ThemedText>
           {/* The airport code is the row's display voice, as on a pass. */}
@@ -100,7 +100,8 @@ const styles = StyleSheet.create({
     gap: Spacing.two + 2,
   },
   rank: {
-    width: 20,
+    // Fits two digits, so 9 and 10 keep the codes aligned.
+    width: 24,
   },
   code: {
     minWidth: 58,

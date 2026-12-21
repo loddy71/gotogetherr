@@ -15,6 +15,7 @@ import { Avatar } from '@/components/avatar';
 import { Card } from '@/components/card';
 import { Chip } from '@/components/chip';
 import { LivePricesCard } from '@/components/live-prices';
+import { MissingTrip } from '@/components/missing-trip';
 import { PageTitle } from '@/components/page-title';
 import { PressableScale } from '@/components/pressable-scale';
 import { HEADER_BAR_HEIGHT, ScreenHeader } from '@/components/screen-header';
@@ -84,7 +85,7 @@ export default function DestinationScreen() {
     return (
       <ThemedView style={[styles.screen, styles.center]}>
         {hydrated ? (
-          <ThemedText themeColor="textSecondary">This trip no longer exists.</ThemedText>
+          <MissingTrip />
         ) : (
           <ActivityIndicator />
         )}

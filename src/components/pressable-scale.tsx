@@ -56,7 +56,7 @@ export function PressableScale({
         if (feedback) haptic(feedback);
         onPress?.(e);
       }}
-      style={[style, animatedStyle, disabled && { opacity: 0.4 }]}
+      style={[style, animatedStyle]}
       {...rest}
     />
   );

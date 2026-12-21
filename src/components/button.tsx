@@ -21,22 +21,30 @@ export function Button({
   icon,
   size = 'large',
   style,
+  disabled,
   ...rest
 }: ButtonProps) {
   const theme = useTheme();
 
   // The primary path is signal orange; everything else is ink on stock.
-  const background = variant === 'primary' ? theme.tint : 'transparent';
-  const borderColor =
-    variant === 'primary'
+  // Disabled goes neutral and stays opaque, because it floats over content.
+  const background = disabled
+    ? theme.backgroundSelected
+    : variant === 'primary'
+      ? theme.tint
+      : 'transparent';
+  const borderColor = disabled
+    ? theme.border
+    : variant === 'primary'
       ? theme.tint
       : variant === 'destructive'
         ? theme.danger
         : variant === 'ghost'
           ? 'transparent'
           : theme.borderStrong;
-  const color =
-    variant === 'primary'
+  const color = disabled
+    ? theme.textSecondary
+    : variant === 'primary'
       ? theme.onTint
       : variant === 'destructive'
         ? theme.danger
@@ -45,6 +53,7 @@ export function Button({
   return (
     <PressableScale
       accessibilityLabel={title}
+      disabled={disabled}
       style={[
         styles.base,
         size === 'small' && styles.small,
