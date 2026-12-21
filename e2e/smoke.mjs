@@ -63,6 +63,12 @@ try {
 
   await page.click('text=Plan a trip');
   await page.waitForSelector('text=Trip name', { timeout: 15000 });
+  // Until the form is valid, the button is off, looks off, and says why.
+  const submit = page.getByRole('button', { name: 'Find our city' });
+  const submitColor = () => submit.evaluate((el) => getComputedStyle(el).backgroundColor);
+  if (!(await submit.isDisabled())) throw new Error('empty form can be submitted');
+  const disabledColor = await submitColor();
+  await page.getByText('Name the trip and give at least two friends').waitFor();
   await page.fill('input[placeholder*="reunion"]', 'Summer reunion');
   console.log('form OK');
 
@@ -84,12 +90,17 @@ try {
   await page.locator('input[placeholder*="reunion"]').scrollIntoViewIfNeeded();
   await settle(page);
   await page.screenshot({ path: shot('02-form') });
+  if ((await submitColor()) === disabledColor) throw new Error('disabled button looks enabled');
   await page.click('text=Find our city');
   await page.waitForSelector('text=Best match', { timeout: 20000 });
   const first = await page.getByRole('button', { name: /^1 / }).innerText();
   console.log('results OK, top pick:', first.replace(/\n/g, ' | '));
   await settle(page);
   await page.screenshot({ path: shot('03-results') });
+  // Two-digit ranks stay on one line.
+  const rankHeight = async (n) =>
+    (await page.getByRole('button', { name: new RegExp(`^${n} `) }).getByText(String(n), { exact: true }).boundingBox()).height;
+  if ((await rankHeight(10)) > (await rankHeight(9))) throw new Error('rank 10 wraps');
 
   await page.getByRole('button', { name: /^1 / }).click();
   await page.waitForSelector('text=Who pays what', { timeout: 15000 });
@@ -225,6 +236,28 @@ try {
   await newcomer.getByRole('button', { name: 'Try an example' }).click();
   await newcomer.waitForSelector('text=Best match', { timeout: 20000 });
   console.log('example trip OK');
+
+  // Deleting asks first; keeping the trip changes nothing, confirming goes home.
+  const tripUrl = newcomer.url();
+  await newcomer.goto(tripUrl.replace(/\/trip\/(.+)$/, '/new-trip?id=$1'), { waitUntil: 'networkidle' });
+  await newcomer.getByRole('button', { name: 'Delete this trip' }).click();
+  await newcomer.getByRole('button', { name: 'Delete trip', exact: true }).waitFor();
+  await settle(newcomer);
+  await newcomer.screenshot({ path: shot('16-delete-confirm') });
+  await newcomer.getByRole('button', { name: 'Keep trip' }).click();
+  await newcomer.getByRole('button', { name: 'Keep trip' }).waitFor({ state: 'hidden' });
+  await newcomer.getByRole('button', { name: 'Delete this trip' }).click();
+  await newcomer.getByRole('button', { name: 'Delete trip', exact: true }).click();
+  await newcomer.getByText('Find the fairest').filter({ visible: true }).first().waitFor();
+  await settle(newcomer);
+  // A link to the deleted trip explains itself and leads home.
+  await newcomer.goto(tripUrl, { waitUntil: 'networkidle' });
+  await newcomer.getByText("This trip isn't on this device.").waitFor();
+  await settle(newcomer);
+  await newcomer.screenshot({ path: shot('17-missing-trip') });
+  await newcomer.getByRole('button', { name: 'Go to my trips' }).click();
+  await newcomer.getByRole('button', { name: 'Try an example' }).filter({ visible: true }).first().waitFor();
+  console.log('delete + missing trip OK');
 
   // A mangled invite (unknown city) must show the friendly error, not crash.
   const badLink = Buffer.from(
