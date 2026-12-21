@@ -239,6 +239,11 @@ try {
 
   // Deleting asks first; keeping the trip changes nothing, confirming goes home.
   const tripUrl = newcomer.url();
+  // Saving is debounced, so wait for the trip to reach storage before reloading.
+  await newcomer.waitForFunction(
+    (id) => (localStorage.getItem('gotogether/trips/v1') ?? '').includes(id),
+    tripUrl.split('/').pop(),
+  );
   await newcomer.goto(tripUrl.replace(/\/trip\/(.+)$/, '/new-trip?id=$1'), { waitUntil: 'networkidle' });
   await newcomer.getByRole('button', { name: 'Delete this trip' }).click();
   await newcomer.getByRole('button', { name: 'Delete trip', exact: true }).waitFor();
