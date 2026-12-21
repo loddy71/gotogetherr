@@ -18,6 +18,7 @@ import { BOTTOM_BAR_CLEARANCE, BottomBar } from '@/components/bottom-bar';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { CityPicker } from '@/components/city-picker';
+import { ConfirmSheet } from '@/components/confirm-sheet';
 import { PageTitle } from '@/components/page-title';
 import { Icon } from '@/components/icon';
 import { PressableScale } from '@/components/pressable-scale';
@@ -70,6 +71,8 @@ function TripForm({ id }: { id?: string }) {
     existing?.travelers ?? [emptyTraveler(), emptyTraveler()],
   );
 
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+
   const updateTraveler = (travelerId: string, patch: Partial<Traveler>) => {
     setTravelers((prev) => prev.map((t) => (t.id === travelerId ? { ...t, ...patch } : t)));
   };
@@ -99,7 +102,8 @@ function TripForm({ id }: { id?: string }) {
   const remove = () => {
     if (!existing) return;
     deleteTrip(existing.id);
-    router.dismissAll();
+    // Home, even when this page was opened directly and has no history.
+    router.dismissTo('/');
   };
 
   return (
@@ -227,7 +231,7 @@ function TripForm({ id }: { id?: string }) {
 
           {existing && (
             <Animated.View layout={layoutSpring}>
-              <Button title="Delete this trip" variant="destructive" onPress={remove} />
+              <Button title="Delete this trip" variant="destructive" onPress={() => setConfirmingDelete(true)} />
             </Animated.View>
           )}
         </ScrollView>
@@ -236,6 +240,17 @@ function TripForm({ id }: { id?: string }) {
       <BottomBar hint={canSave ? undefined : 'Name the trip and give at least two friends a home city'}>
         <Button title={existing ? 'Save changes' : 'Find our city'} disabled={!canSave} onPress={save} />
       </BottomBar>
+      {existing && (
+        <ConfirmSheet
+          visible={confirmingDelete}
+          title={`Delete ${existing.name}?`}
+          message="This removes the trip from this device and can't be undone. Friends who saved a copy keep theirs."
+          confirmLabel="Delete trip"
+          cancelLabel="Keep trip"
+          onConfirm={remove}
+          onCancel={() => setConfirmingDelete(false)}
+        />
+      )}
     </ThemedView>
   );
 }
