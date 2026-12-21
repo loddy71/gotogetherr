@@ -17,6 +17,7 @@ import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Chip } from '@/components/chip';
 import { CurrencyButton } from '@/components/currency-sheet';
+import { MissingTrip } from '@/components/missing-trip';
 import { MonthChart } from '@/components/month-chart';
 import { PageTitle } from '@/components/page-title';
 import { RefineSheet } from '@/components/refine-sheet';
@@ -145,7 +146,7 @@ export default function ResultsScreen() {
     return (
       <ThemedView style={[styles.screen, styles.center]}>
         {hydrated ? (
-          <ThemedText themeColor="textSecondary">This trip no longer exists.</ThemedText>
+          <MissingTrip />
         ) : (
           <ActivityIndicator />
         )}
