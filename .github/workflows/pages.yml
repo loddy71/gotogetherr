@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Refreshes the live fares. GitHub only runs schedules from the default branch.
+  schedule:
+    - cron: '17 */6 * * *'
 
 permissions:
   contents: read
@@ -41,6 +44,15 @@ jobs:
       # 404.html, where the client router takes over.
       - name: Add 404 fallback
         run: cp "dist/+not-found.html" dist/404.html
+
+      # Never blocks a deploy: without a token or an answer the app shows estimates.
+      - name: Fetch live fares
+        run: npm run fetch:fares -- dist/live-fares.json
+        timeout-minutes: 25
+        continue-on-error: true
+        env:
+          TRAVELPAYOUTS_TOKEN: ${{ secrets.TRAVELPAYOUTS_TOKEN }}
+          PUBLISHED_FARES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/live-fares.json
 
       - uses: actions/configure-pages@v5
 
