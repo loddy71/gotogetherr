@@ -44,6 +44,8 @@ export type TripFilters = {
 export type TravelerCost = {
   travelerId: string;
   flight: number;
+  /** When `flight` is a real recent fare: when it was fetched (ISO 8601). Absent = estimate. */
+  flightAsOf?: string;
   hotelShare: number;
   daily: number;
   total: number;

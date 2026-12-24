@@ -41,7 +41,7 @@ import { useEntrance } from '@/hooks/use-entrance';
 import { useTheme } from '@/hooks/use-theme';
 import { getCity } from '@/lib/data/cities';
 import { applyFilters, describeFilters, filtersOf, restoreCity, vetoedCities } from '@/lib/filters';
-import { monthName } from '@/lib/format';
+import { monthName, shortDate } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 import { compareMonths, type MonthOption } from '@/lib/months';
 import { flightHours } from '@/lib/pricing/mock-provider';
@@ -161,6 +161,7 @@ export default function ResultsScreen() {
   const ranked = results ? applyFilters(trip, results) : null;
   const top = ranked?.[0];
   const visible = ranked ? (showAll ? ranked : ranked.slice(0, INITIAL_VISIBLE)) : [];
+  const faresAsOf = priced?.grid.flatMap((r) => r.perTraveler).find((t) => t.flightAsOf)?.flightAsOf;
   const quietList = refineOpen || showAll;
 
   const updateFilters = (next: TripFilters) => {
@@ -275,6 +276,7 @@ export default function ResultsScreen() {
               <ThemedText type="small" themeColor="textSecondary" style={styles.blurb}>
                 {MODE_BLURB[mode]} Figures are estimates per person: return flight, a shared mid-range room and
                 food on the ground.
+                {faresAsOf ? ` Flights use recent real fares where we have them, updated ${shortDate(faresAsOf)}.` : ''}
               </ThemedText>
               <View style={styles.filterBar}>
                 <Button

@@ -20,3 +20,8 @@ export function monthName(month: number): string {
 export function newId(): string {
   return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 }
+
+/** "24 Dec", for when prices were last updated. */
+export function shortDate(iso: string): string {
+  return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+}

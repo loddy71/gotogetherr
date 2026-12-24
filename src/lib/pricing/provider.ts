@@ -24,6 +24,8 @@ export type FlightQuote = {
   price: number;
   /** Where the number came from, e.g. 'estimate' | 'live'. */
   source: string;
+  /** When a real fare was fetched, ISO 8601. Absent on estimates. */
+  asOf?: string;
 };
 
 export type StayQuote = {

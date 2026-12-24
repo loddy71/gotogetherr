@@ -35,7 +35,7 @@ export class ProxyPriceProvider implements PriceProvider {
       `f:${q.originCode}:${q.destinationCode}:${q.month}:${q.nights}`,
       `/flight?origin=${q.originCode}&dest=${q.destinationCode}&month=${q.month}&nights=${q.nights}`,
     );
-    return { price, source: this.name };
+    return { price, source: this.name, asOf: new Date().toISOString() };
   }
 
   async stayQuote(q: StayQuery): Promise<StayQuote> {

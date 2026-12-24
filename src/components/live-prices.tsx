@@ -44,8 +44,8 @@ export function LivePricesCard({
         <ThemedText type="heading">Check live prices</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           Suggested dates: <ThemedText type="smallBold">{formatDateRange(dates)}</ThemedText>{' '}
-          ({nights} {nights === 1 ? 'night' : 'nights'}). The figures above are estimates;
-          these open real searches.
+          ({nights} {nights === 1 ? 'night' : 'nights'}). These open real searches with
+          today&apos;s prices.
         </ThemedText>
       </View>
 

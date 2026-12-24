@@ -35,7 +35,7 @@ import {
 import { useEntrance } from '@/hooks/use-entrance';
 import { useTheme } from '@/hooks/use-theme';
 import { getCity, hotelSeasonFactor, seasonOf, weatherFor } from '@/lib/data/cities';
-import { monthName } from '@/lib/format';
+import { monthName, shortDate } from '@/lib/format';
 import { useMoney } from '@/lib/money';
 import { type CostGrid, priceGrid, pricingKey } from '@/lib/scoring';
 import { toggleVeto, vetoedBy } from '@/lib/filters';
@@ -96,6 +96,9 @@ export default function DestinationScreen() {
   const city = getCity(cityCode);
   const weather = weatherFor(city, trip.month);
   const season = seasonOf(city, trip.month);
+  const flying = result?.perTraveler.filter((t) => !t.isHome) ?? [];
+  const recent = flying.filter((t) => t.flightAsOf);
+  const allRecent = recent.length === flying.length;
   const seasonShift = Math.round((hotelSeasonFactor(city, trip.month) - 1) * 100);
 
   return (
@@ -253,10 +256,12 @@ export default function DestinationScreen() {
             </Animated.View>
 
             <ThemedText type="small" themeColor="textSecondary" style={styles.footnote}>
-              Estimates for {monthName(trip.month)}, calibrated to September 2026 fares and hotel
-              rates: a typical return economy fare, a mid-range double room shared two to a room
-              {city.feeNote ? ` (${city.feeNote.toLowerCase()})` : ''}, and everyday spending. Live
-              prices will differ; check before booking.
+              {recent[0]?.flightAsOf
+                ? `Flights ${allRecent ? '' : `for ${recent.length} of ${flying.length} friends `}are the lowest return fares found recently for ${monthName(trip.month)}, updated ${shortDate(recent[0].flightAsOf)}${allRecent ? '' : '; the rest are estimates'}. The other figures are estimates: `
+                : `Estimates for ${monthName(trip.month)}: a typical return economy fare, `}
+              a mid-range double room shared two to a room
+              {city.feeNote ? ` (${city.feeNote.toLowerCase()})` : ''}, and everyday spending. Prices
+              change; check before booking.
             </ThemedText>
           </>
         )}

@@ -26,6 +26,7 @@ import {
   toUsd,
 } from '@/lib/currency';
 import { FX } from '@/lib/data/fx';
+import { departureMonth, type FareTable, fareFor, lowestReturnFares, median, parseFareTable } from '@/lib/pricing/fare-table';
 import { MockPriceProvider } from '@/lib/pricing/mock-provider';
 import { priceGrid, rankDestinations } from '@/lib/scoring';
 import { decodeTrip, encodeTrip } from '@/lib/share-codec';
@@ -123,6 +124,32 @@ check(averageHighC(lon, 8) >= 23, 'LON: August stays warm (normal ~23.6°C)');
     hotel.searchParams.get('group_adults') === '3' && hotel.searchParams.get('no_rooms') === '2',
     'hotel link: 3 adults need 2 rooms',
   );
+}
+
+// ── Live fare table ──────────────────────────────────────────────────────
+{
+  const today = new Date(2026, 11, 24);
+  const table: FareTable = {
+    fetchedAt: today.toISOString(),
+    estimateScale: 0.8,
+    months: ['2026-12', '2027-01'],
+    fares: { 'LON-BCN': [90, 41] },
+  };
+  check(departureMonth(12, today) === '2027-12' && departureMonth(1, today) === '2027-01', 'fares: a passed month means next year');
+  check(fareFor(table, 'LON', 'BCN', 1, today) === 41, 'fares: finds the route and month');
+  check(fareFor(table, 'LON', 'BCN', 12, today) === null, "fares: this December's fare is not next December's");
+  check(fareFor(table, 'BCN', 'LON', 1, today) === null, 'fares: routes are directional');
+  const day = 86_400_000;
+  check(!!parseFareTable(table, today.getTime() + 2 * day), 'fares: two days old is live');
+  check(parseFareTable(table, today.getTime() + 4 * day) === null, 'fares: four days old is not');
+  check(parseFareTable({ ...table, fetchedAt: 'x' }) === null && parseFareTable('<html>') === null, 'fares: malformed is rejected');
+  const lowest = lowestReturnFares({
+    a: { price: 50, departure_at: '2027-01-08T06:00:00Z', return_at: '2027-01-11T06:00:00Z' },
+    b: { price: 41, departure_at: '2027-01-15T06:00:00Z', return_at: '2027-01-18T06:00:00Z' },
+    c: { price: 12, departure_at: '2027-01-15T06:00:00Z', return_at: '' },
+  });
+  check(lowest.get('2027-01') === 41, 'fares: lowest return fare wins, one-ways are dropped');
+  check(median([3, 1, 2]) === 2 && median([1, 2, 3, 4]) === 2.5, 'fares: median');
 }
 
 // ── 4. Filters ───────────────────────────────────────────────────────────
