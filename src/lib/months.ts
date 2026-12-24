@@ -1,5 +1,5 @@
 import { applyFilters } from '@/lib/filters';
-import { MockPriceProvider } from '@/lib/pricing/mock-provider';
+import { getBulkPriceProvider } from '@/lib/pricing';
 import { rankDestinations } from '@/lib/scoring';
 import type { Trip } from '@/lib/types';
 
@@ -11,18 +11,15 @@ export type MonthOption = {
   fairness: number;
 };
 
-const estimator = new MockPriceProvider();
-
 /**
  * Re-runs the ranking for every month of the year, keeping the trip's
- * ranking mode and filters (weather filters change month to month). Always
- * uses the estimator: 12 × 50 × travelers quotes would be too many live calls.
+ * ranking mode and filters (weather filters change month to month).
  */
 export async function compareMonths(trip: Trip): Promise<MonthOption[]> {
   const options: MonthOption[] = [];
   for (let month = 1; month <= 12; month++) {
     const variant = { ...trip, month };
-    const best = applyFilters(variant, await rankDestinations(variant, estimator))[0];
+    const best = applyFilters(variant, await rankDestinations(variant, getBulkPriceProvider()))[0];
     options.push({
       month,
       cityCode: best?.cityCode ?? null,

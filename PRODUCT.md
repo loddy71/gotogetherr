@@ -50,8 +50,10 @@ the whole trip travels in the share link.
 - Refine: vibes (beach, nightlife, culture, nature, warm), longest flight for
   anyone, skip bad-weather cities; per-person vetoes; "When's cheapest?"
   12-month comparison; per-person cost breakdown; live-price hand-off links.
-- Prices are calibrated estimates (September 2026), not live quotes; a live
-  pricing proxy is optional. Figures must always read as estimates.
+- Flights use recent real fares (refreshed every 6 hours) where the published
+  fare table has them, and calibrated estimates (September 2026) elsewhere.
+  Rooms and daily costs are always estimates, so totals must read as
+  estimates. Say which flights are real and when they were updated.
 - One Expo codebase: static web export on GitHub Pages (primary today), plus
   iOS and Android builds. Trips are stored on the device; works offline.
 - Prices are computed in USD and shown in the viewer's currency (28 on

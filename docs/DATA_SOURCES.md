@@ -2,9 +2,40 @@
 
 *Last verified: 25 September 2026.*
 
-GoTogether ranks 50 cities using a calibrated estimator, not live quotes.
-This page records what the numbers are based on, how far to trust them,
-and what it would take to replace them with live prices.
+GoTogether ranks 50 cities using recent real fares for flights where it has
+them, and a calibrated estimator for everything else. This page records what
+the numbers are based on and how far to trust them.
+
+## Live fares
+
+`scripts/fetch-fares.ts` (`npm run fetch:fares`) asks the
+[Aviasales Data API](https://support.travelpayouts.com/hc/en-us/articles/203956163)
+for the lowest return fare per month on all 2,450 routes and writes
+`live-fares.json`, which the Pages workflow publishes with the app.
+
+- **What a fare is:** the lowest return fare Aviasales users found in roughly
+  the last 48 hours, for trips of 2 to 14 days leaving that month. It is not a
+  quote for the group's exact dates, and it may be gone by booking time.
+- **Gaps:** quiet routes and far-off months have no recent fare. Those use the
+  estimator, multiplied by the median of recent fare ÷ estimate, because the
+  lowest fare found runs below the typical fare the estimator models.
+- **Freshness:** refreshed every 6 hours. If refreshing fails the last table
+  stays up, and the app stops using it once it is 3 days old.
+- **Hotels** are still estimates. LiteAPI (below) is the candidate source.
+
+Setup:
+
+1. Create a Travelpayouts account and copy the
+   [API token](https://support.travelpayouts.com/hc/en-us/articles/13024069738386-Where-to-find-API-token).
+2. Add it as the repository secret `TRAVELPAYOUTS_TOKEN`
+   (Settings → Secrets and variables → Actions).
+3. Make `main` the default branch: GitHub only runs schedules from there.
+4. Run the "Deploy web app to GitHub Pages" workflow, and read the "Fetch live
+   fares" step for how many fares it found.
+
+GitHub pauses schedules in a public repository after 60 days without
+activity, and the app then falls back to estimates. Re-enable the workflow
+from the Actions tab.
 
 ## What the estimator models
 

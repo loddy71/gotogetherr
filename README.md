@@ -125,33 +125,29 @@ encoded in the URL — no accounts, no backend. Friends who open it land on the
 `/join` screen, get a local copy saved to their device, and can add themselves
 or tweak budgets.
 
-## Pricing: calibrated estimates, live quotes when you want them
+## Pricing: recent real fares, estimates for the rest
 
 Pricing and scoring are separate steps (`src/lib/scoring.ts`): a trip's
 cost grid is priced once per month, nights, origins and budgets, then cached;
 switching mode, filtering or vetoing only re-scores it, which is synchronous
-and takes under a millisecond. Live quotes are fetched in parallel (8 at a
-time, 4 s timeout), and after three failures in a row the app stops asking
-the proxy for a minute and uses estimates.
+and takes under a millisecond.
 
-Prices come from a deterministic estimator (`src/lib/pricing/`) calibrated
-in September 2026 against published fares and hotel rates. On seven
-benchmark routes it lands within ±11% of the typical return fare, and
-`npm run check:data` keeps it that way in CI. Same inputs give the same
-prices, fully offline.
+**Flights** use real fares found in recent searches. The Pages workflow runs
+`npm run fetch:fares` on every deploy and every 6 hours, which publishes
+`live-fares.json` next to the app: the lowest return fare per route and month
+from the Travelpayouts (Aviasales) Data API. The app downloads that one file,
+says when it was updated, and ignores it after 3 days. Setup is one
+repository secret, `TRAVELPAYOUTS_TOKEN`; see
+[docs/DATA_SOURCES.md](docs/DATA_SOURCES.md#live-fares).
 
-For live quotes, point the app at a pricing proxy that implements two
-endpoints (contract in `src/lib/pricing/proxy-provider.ts`):
+**Rooms, daily costs and routes with no recent fare** come from a
+deterministic estimator (`src/lib/pricing/`) calibrated in September 2026
+against published fares and hotel rates. On seven benchmark routes it lands
+within ±11% of the typical return fare, and `npm run check:data` keeps it that
+way in CI. With no fare table, or offline, the whole app runs on it.
 
-```bash
-EXPO_PUBLIC_PRICE_PROXY_URL=https://your-proxy.example npx expo start
-```
-
-Any route the proxy can't price falls back to the estimator automatically
-(`FallbackProvider`). **Amadeus Self-Service, which the previous proxy
-wrapped, shut down on 17 July 2026.** See
-[docs/DATA_SOURCES.md](docs/DATA_SOURCES.md) for sources, known limitations
-and the recommended replacement stack (Travelpayouts, Duffel, LiteAPI).
+To use your own pricing proxy instead, implement the two endpoints in
+`src/lib/pricing/proxy-provider.ts` and set `EXPO_PUBLIC_PRICE_PROXY_URL`.
 [docs/BRAINSTORM.md](docs/BRAINSTORM.md) has the product roadmap.
 
 ## Getting started

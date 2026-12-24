@@ -172,7 +172,11 @@ export function BoardingPass({
                 { key: 'daily', value: cost.daily, color: theme.costDaily },
               ]}
             />
-            <LineItem label="Return flight" value={cost.flight} color={theme.costFlight} />
+            <LineItem
+              label={cost.isHome ? 'Return flight' : `Return flight, ${cost.flightAsOf ? 'recent fare' : 'estimate'}`}
+              value={cost.flight}
+              color={theme.costFlight}
+            />
             <LineItem label="Share of the room" value={cost.hotelShare} color={theme.costRoom} />
             <LineItem label="Food & getting around" value={cost.daily} color={theme.costDaily} />
           </Animated.View>

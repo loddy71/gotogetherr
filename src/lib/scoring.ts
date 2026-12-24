@@ -77,6 +77,7 @@ async function buildGrid(trip: Trip, provider: PriceProvider): Promise<CostGrid>
         return {
           travelerId: traveler.id,
           flight: flight.price,
+          flightAsOf: flight.asOf,
           hotelShare: Math.round(hotelShare),
           daily: Math.round(daily),
           total,

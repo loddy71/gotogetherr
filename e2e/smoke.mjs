@@ -305,6 +305,47 @@ try {
   await uk.close();
   console.log(`currency OK: ${yenTop.split('\n')[4]} each`);
 
+  // Live fares: with a published table, flights use it and say when it was
+  // updated; a route the table lacks stays an estimate, scaled to match.
+  const today = new Date();
+  const months = Array.from({ length: 13 }, (_, i) =>
+    new Date(Date.UTC(today.getFullYear(), today.getMonth() + i, 1)).toISOString().slice(0, 7),
+  );
+  const cityCodes = [...readFileSync('src/lib/data/cities.ts', 'utf8').matchAll(/code: '([A-Z]{3})'/g)].map((m) => m[1]);
+  const fares = {};
+  for (const origin of ['LON', 'NYC']) {
+    for (const code of cityCodes) if (code !== origin) fares[`${origin}-${code}`] = months.map(() => 321);
+  }
+  const openWithFares = async (fetchedAt) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'en-US' });
+    await context.route('**/live-fares.json', (route) =>
+      route.fulfill({ json: { fetchedAt, estimateScale: 0.8, months, fares } }),
+    );
+    const p = await context.newPage();
+    await p.goto(`http://localhost:${PORT}${joinUrl.pathname}${joinUrl.search}`, { waitUntil: 'networkidle' });
+    await p.click('text=Add to my trips');
+    await p.waitForSelector('text=Best match', { timeout: 20000 });
+    return { context, p };
+  };
+  const live = await openWithFares(today.toISOString());
+  await live.p.getByText(/Flights use recent real fares where we have them, updated \d+ \w+\./).waitFor();
+  await settle(live.p);
+  await live.p.screenshot({ path: shot('18-live-results') });
+  await live.p.getByRole('button', { name: /^1 / }).click();
+  await live.p.waitForSelector('text=Who pays what', { timeout: 15000 });
+  await live.p.getByRole('button', { name: /^Friend 1: from London/ }).click();
+  await live.p.getByText('Return flight, recent fare').waitFor({ timeout: 5000 });
+  await live.p.getByText('$321').first().waitFor();
+  await live.p.getByText(/^Flights for 2 of 3 friends are the lowest return fares found recently for \w+, updated \d+ \w+; the rest are estimates\./).waitFor();
+  await settle(live.p);
+  await live.p.screenshot({ path: shot('19-live-detail'), fullPage: true });
+  await live.context.close();
+  // An out-of-date table must not pass as live.
+  const stale = await openWithFares(new Date(today.getTime() - 5 * 86_400_000).toISOString());
+  if (await stale.p.getByText(/recent real fares/).count()) throw new Error('stale fares shown as live');
+  await stale.context.close();
+  console.log('live fares OK');
+
   console.log('SMOKE PASS');
 } finally {
   await browser?.close();

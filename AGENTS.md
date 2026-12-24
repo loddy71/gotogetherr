@@ -17,6 +17,8 @@ Commands:
   refresh steps in `docs/DATA_SOURCES.md`)
 - `npm run update:fx` — refresh display-currency rates from the ECB
   (`src/lib/data/fx.ts`; see `docs/DATA_SOURCES.md`)
+- `npm run fetch:fares` — build the live fare table (needs
+  `TRAVELPAYOUTS_TOKEN`; the Pages workflow runs it every 6 hours)
 - `npm run build:web` then `npm run e2e` — Playwright smoke test of the full
   user flow against the static export
 - Dev server: `npx expo start --port 8081`, web at http://localhost:8081.
